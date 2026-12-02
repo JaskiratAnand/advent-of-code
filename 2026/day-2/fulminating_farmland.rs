@@ -14,6 +14,14 @@ fn waypoint_index(c: char) -> usize {
     }
 }
 
+fn step_distance(from: usize, to: usize) -> usize {
+    if to > from {
+        to - from
+    } else {
+        PATH_LEN - from + to
+    }
+}
+
 fn main() {
     let instructions = include_str!("program.txt").trim().chars();
 
@@ -24,14 +32,7 @@ fn main() {
 
     for i in instructions {
         let new_idx = waypoint_index(i);
-
-        let travelled = if new_idx > current_idx {
-            new_idx - current_idx
-        } else {
-            PATH_LEN - current_idx + new_idx
-        };
-
-        dist += travelled;
+        dist += step_distance(current_idx, new_idx);
         current_idx = new_idx;
 
         *freq_map.entry(i).or_insert(0) += 1;
@@ -39,16 +40,31 @@ fn main() {
 
     println!("distance travelled: {}", dist);
 
-    println!("{:?}", freq_map);
-    let rearranged_dist: usize = (freq_map.get(&'r').copied().unwrap_or(0) * 6)
-        + 5
-        + ((freq_map.get(&'v').copied().unwrap_or(0) - 1) * 6)
-        + 4
-        + ((freq_map.get(&'g').copied().unwrap_or(0) - 1) * 6)
-        + 5
-        + ((freq_map.get(&'y').copied().unwrap_or(0) - 1) * 6)
-        + 5
-        + ((freq_map.get(&'o').copied().unwrap_or(0) - 1) * 6);
+    //     println!("{:?}", freq_map);
+    //
+    //     let rearranged_dist: usize = (freq_map.get(&'r').copied().unwrap_or(0) * 6)
+    //         + 5
+    //         + ((freq_map.get(&'v').copied().unwrap_or(0) - 1) * 6)
+    //         + 4
+    //         + ((freq_map.get(&'g').copied().unwrap_or(0) - 1) * 6)
+    //         + 5
+    //         + ((freq_map.get(&'y').copied().unwrap_or(0) - 1) * 6)
+    //         + 5
+    //         + ((freq_map.get(&'o').copied().unwrap_or(0) - 1) * 6);
 
-    println!("{}", rearranged_dist);
+    let mut rearranged_dist = 0;
+    let mut pos = 0;
+
+    for c in ['r', 'v', 'b', 'g', 'y', 'o'] {
+        let count = freq_map.get(&c).copied().unwrap_or(0);
+        if count == 0 {
+            continue;
+        }
+
+        let next_idx = waypoint_index(c);
+        rearranged_dist += step_distance(pos, next_idx) + (count - 1) * PATH_LEN;
+        pos = next_idx;
+    }
+
+    println!("rearranged distance: {}", rearranged_dist);
 }
