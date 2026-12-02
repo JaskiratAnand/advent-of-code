@@ -1,0 +1,14 @@
+[package]
+name = "aoc-2026"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "day-1"
+path = "day-1/dusty_shed.rs"
+
+[[bin]]
+name = "day-2"
+path = "day-2/fulminating_farmland.rs"
+
+[dependencies]
